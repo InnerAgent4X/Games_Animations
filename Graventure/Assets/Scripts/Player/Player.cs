@@ -64,7 +64,7 @@ public class Player : MonoBehaviour
 
     void movement()
     {
-        if (!moveHold)
+        if (!moveHold && !GameManager.Instance.isPaused)
         {
             StartCoroutine(movementPause());
             if (moveInput > 0)
@@ -72,7 +72,7 @@ public class Player : MonoBehaviour
                 transform.position = player_positions[1].position;
                 transform.LookAt(enemy_spawn[1].position);
             }
-            //change to <= if using the slider UI element for movement
+            //change to <= if using the slider UI element for movement. <
             else if (moveInput <= 0)
             {
                 transform.position = player_positions[0].position;
@@ -103,7 +103,7 @@ public class Player : MonoBehaviour
 
     void PhysicalAttack()
     {
-        if (!physicalHold)
+        if (!physicalHold && !GameManager.Instance.isPaused)
         {
             StartCoroutine(PhysicalAttackPause());
             Instantiate(P_ATK, transform.position, transform.rotation);
@@ -119,7 +119,7 @@ public class Player : MonoBehaviour
 
     void MagicAttack()
     {
-        if (!magicHold)
+        if (!magicHold && !GameManager.Instance.isPaused)
         {
             StartCoroutine(MagicAttackPause());
             Instantiate(M_ATK, transform.position, transform.rotation);

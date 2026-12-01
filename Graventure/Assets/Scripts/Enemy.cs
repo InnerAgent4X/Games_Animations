@@ -60,59 +60,64 @@ public class Enemy : MonoBehaviour
         }
 
         // beat-driven movement is the only mode now
-
-        // remaining distance to end along the segment (reuse same math as coroutine)
-        Vector3 closest = ClosestPointOnSegment(pathStart, pathEnd, transform.position);
-        float remaining = Vector3.Distance(closest, pathEnd);
-        if (remaining <= endReachThreshold)
+        if (!GameManager.Instance.isPaused)
         {
-            transform.position = pathEnd;
-            OnReachedEnd();
-            return;
-        }
+            // remaining distance to end along the segment (reuse same math as coroutine)
+            Vector3 closest = ClosestPointOnSegment(pathStart, pathEnd, transform.position);
+            float remaining = Vector3.Distance(closest, pathEnd);
+            if (remaining <= endReachThreshold)
+            {
+                transform.position = pathEnd;
+                OnReachedEnd();
+                return;
+            }
 
-        // compute next target along the segment
-        Vector3 dir = (pathEnd - closest).normalized;
-        float moveDist = Mathf.Min(stepDistance, remaining);
-        Vector3 target = transform.position + dir * moveDist;
+            // compute next target along the segment
+            Vector3 dir = (pathEnd - closest).normalized;
+            float moveDist = Mathf.Min(stepDistance, remaining);
+            Vector3 target = transform.position + dir * moveDist;
 
-        // Project target back onto the segment to ensure we stay constrained
-        target = ClosestPointOnSegment(pathStart, pathEnd, target);
+            // Project target back onto the segment to ensure we stay constrained
+            target = ClosestPointOnSegment(pathStart, pathEnd, target);
 
-        // Face movement direction
-        Vector3 faceDir = (target - transform.position);
-        if (faceDir.sqrMagnitude > 0.0001f)
-        {
-            Quaternion look = Quaternion.LookRotation(faceDir.normalized);
-            transform.rotation = Quaternion.Slerp(transform.rotation, look, 0.25f);
-        }
+            // Face movement direction
+            Vector3 faceDir = (target - transform.position);
+            if (faceDir.sqrMagnitude > 0.0001f)
+            {
+                Quaternion look = Quaternion.LookRotation(faceDir.normalized);
+                transform.rotation = Quaternion.Slerp(transform.rotation, look, 0.25f);
+            }
 
-        if (instantOnBeat)
-        {
-            // immediate step on beat
-            transform.position = target;
-        }
-        else
-        {
-            // prepare interpolation for Update-driven smooth movement
-            beatFrom = transform.position;
-            beatTo = target;
-            assignedBeat = beatCount;
+            if (instantOnBeat)
+            {
+                // immediate step on beat
+                transform.position = target;
+            }
+            else
+            {
+                // prepare interpolation for Update-driven smooth movement
+                beatFrom = transform.position;
+                beatTo = target;
+                assignedBeat = beatCount;
+            }
         }
     }
 
     void Update()
     {
-        // Smoothly interpolate between beatFrom and beatTo using GameManager's beat progress
-        if (!instantOnBeat && assignedBeat >= 0 && GameManager.Instance != null)
+        if (!GameManager.Instance.isPaused)
         {
-            // Use GameManager's beat progress (0..1) for smooth interpolation between beats
-            float p = GameManager.Instance.GetBeatProgress();
-            transform.position = Vector3.Lerp(beatFrom, beatTo, p);
-
-            if (p >= 1f - 1e-4f)
+            // Smoothly interpolate between beatFrom and beatTo using GameManager's beat progress
+            if (!instantOnBeat && assignedBeat >= 0 && GameManager.Instance != null)
             {
-                assignedBeat = -1;
+                // Use GameManager's beat progress (0..1) for smooth interpolation between beats
+                float p = GameManager.Instance.GetBeatProgress();
+                transform.position = Vector3.Lerp(beatFrom, beatTo, p);
+
+                if (p >= 1f - 1e-4f)
+                {
+                    assignedBeat = -1;
+                }
             }
         }
     }

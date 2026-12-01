@@ -17,6 +17,7 @@ public class GameManager : MonoBehaviour
 
     double dspNextBeatTime;
     double dspStartTime;
+    double pauseStartedAt;
     double beatInterval => 60 / bpm / subdivision;
     long beatCount = 0;
 
@@ -31,10 +32,12 @@ public class GameManager : MonoBehaviour
     public Player player;
     public GameObject resultsPanel;
     public GameObject controlPanel;
+    public GameObject PausePanel;
     public TextMeshProUGUI resultsText;
     public TextMeshProUGUI resultsScore;
     public TextMeshProUGUI scoreText;
     public Image HoldTimerIMG;
+    public bool isPaused = false;
 
     private bool endlessMode = false;
     private Coroutine penaltyCoroutine;
@@ -89,6 +92,8 @@ public class GameManager : MonoBehaviour
             resultsPanel.SetActive(true);
         }
 
+        if (isPaused) return;
+
         var dspTime = AudioSettings.dspTime;
         while (dspTime >= dspNextBeatTime)
         {
@@ -97,6 +102,24 @@ public class GameManager : MonoBehaviour
             dspNextBeatTime += beatInterval;
         }
 
+    }
+
+    public void PauseMenuToggle()
+    {
+        if (isPaused)
+        {
+            dspNextBeatTime += AudioSettings.dspTime - pauseStartedAt;
+            isPaused = false;
+            Time.timeScale = 1f;
+            PausePanel.SetActive(false);
+        }
+        else
+        {
+            pauseStartedAt = AudioSettings.dspTime;
+            isPaused = true;
+            Time.timeScale = 0f;
+            PausePanel.SetActive(true);
+        }
     }
 
     public void scoreCount()
