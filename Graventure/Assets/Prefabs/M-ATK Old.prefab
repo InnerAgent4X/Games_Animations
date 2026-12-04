@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: 1935139884471090121}
   - component: {fileID: 4087310929449406766}
   m_Layer: 0
-  m_Name: M-ATK
+  m_Name: M-ATK Old
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
